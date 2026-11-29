@@ -144,4 +144,6 @@ However, given the time constraints and the directive to not over-engineer the s
 
 - **Nothing is thread safe!** - The challenge brief states that all robots and instructions are processed sequentially, and the directive was not to over-engineer the solution, so no provision has been made to ensure thread-safe/concurrent operation. It would be relatively simple to support basic concurrency using mutexes to protect access to the shared data items (E.g. in `Map`). 
 
+- **Line endings on different operating systems** - Handling of the different line endings for different operating systems has not been implemented. There are some edge cases on windows with BOM characters, for example. If this was going to be widely distributed as a real world CLI, this would need reviewing. 
+
 
