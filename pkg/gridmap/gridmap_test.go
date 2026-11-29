@@ -330,7 +330,7 @@ func TestRotateRight_Invalid(t *testing.T) {
 
 func TestRecordScent_Valid(t *testing.T) {
 	m, _ := gridmap.NewMap(5, 5)
-	err := m.RecordScent(gridmap.Coord{X: 3, Y: 3}, gridmap.North)
+	err := m.RecordScent(gridmap.Coord{X: 3, Y: 3})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -339,44 +339,30 @@ func TestRecordScent_Valid(t *testing.T) {
 func TestRecordScent_Idempotent(t *testing.T) {
 	m, _ := gridmap.NewMap(5, 5)
 	coord := gridmap.Coord{X: 3, Y: 3}
-	if err := m.RecordScent(coord, gridmap.North); err != nil {
+	if err := m.RecordScent(coord); err != nil {
 		t.Fatalf("first RecordScent failed: %v", err)
 	}
-	if err := m.RecordScent(coord, gridmap.North); err != nil {
+	if err := m.RecordScent(coord); err != nil {
 		t.Fatalf("second RecordScent failed: %v", err)
 	}
 }
 
-func TestRecordScent_MultipleDirectionsSameCoord(t *testing.T) {
+func TestRecordScent_HasScentAfterRecord(t *testing.T) {
 	m, _ := gridmap.NewMap(5, 5)
 	coord := gridmap.Coord{X: 3, Y: 3}
-	if err := m.RecordScent(coord, gridmap.North); err != nil {
+	if err := m.RecordScent(coord); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if err := m.RecordScent(coord, gridmap.East); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !m.HasScent(coord, gridmap.North) {
-		t.Error("expected North scent to be present")
-	}
-	if !m.HasScent(coord, gridmap.East) {
-		t.Error("expected East scent to be present")
+	if !m.HasScent(coord) {
+		t.Error("expected scent to be present after RecordScent")
 	}
 }
 
 func TestRecordScent_InvalidCoord(t *testing.T) {
 	m, _ := gridmap.NewMap(5, 5)
-	err := m.RecordScent(gridmap.Coord{X: 6, Y: 6}, gridmap.North)
+	err := m.RecordScent(gridmap.Coord{X: 6, Y: 6})
 	if err == nil {
 		t.Fatal("expected error for out-of-bounds coordinate")
-	}
-}
-
-func TestRecordScent_InvalidDirection(t *testing.T) {
-	m, _ := gridmap.NewMap(5, 5)
-	err := m.RecordScent(gridmap.Coord{X: 3, Y: 3}, gridmap.Invalid)
-	if err == nil {
-		t.Fatal("expected error for invalid direction")
 	}
 }
 
@@ -385,39 +371,23 @@ func TestRecordScent_InvalidDirection(t *testing.T) {
 func TestHasScent_ExistsAfterRecord(t *testing.T) {
 	m, _ := gridmap.NewMap(5, 5)
 	coord := gridmap.Coord{X: 3, Y: 3}
-	_ = m.RecordScent(coord, gridmap.North)
-	if !m.HasScent(coord, gridmap.North) {
+	_ = m.RecordScent(coord)
+	if !m.HasScent(coord) {
 		t.Error("expected scent to be present")
-	}
-}
-
-func TestHasScent_WrongDirection(t *testing.T) {
-	m, _ := gridmap.NewMap(5, 5)
-	coord := gridmap.Coord{X: 3, Y: 3}
-	_ = m.RecordScent(coord, gridmap.North)
-	if m.HasScent(coord, gridmap.East) {
-		t.Error("expected no East scent when only North was recorded")
 	}
 }
 
 func TestHasScent_NoScent(t *testing.T) {
 	m, _ := gridmap.NewMap(5, 5)
-	if m.HasScent(gridmap.Coord{X: 3, Y: 3}, gridmap.North) {
+	if m.HasScent(gridmap.Coord{X: 3, Y: 3}) {
 		t.Error("expected no scent on fresh map")
 	}
 }
 
 func TestHasScent_InvalidCoord(t *testing.T) {
 	m, _ := gridmap.NewMap(5, 5)
-	if m.HasScent(gridmap.Coord{X: 6, Y: 6}, gridmap.North) {
+	if m.HasScent(gridmap.Coord{X: 6, Y: 6}) {
 		t.Error("expected false for out-of-bounds coordinate")
-	}
-}
-
-func TestHasScent_InvalidDirection(t *testing.T) {
-	m, _ := gridmap.NewMap(5, 5)
-	if m.HasScent(gridmap.Coord{X: 3, Y: 3}, gridmap.Invalid) {
-		t.Error("expected false for invalid direction")
 	}
 }
 
@@ -426,10 +396,10 @@ func TestHasScent_InvalidDirection(t *testing.T) {
 func TestBoundaryScent(t *testing.T) {
 	m, _ := gridmap.NewMap(5, 5)
 	corner := gridmap.Coord{X: 5, Y: 5}
-	if err := m.RecordScent(corner, gridmap.North); err != nil {
+	if err := m.RecordScent(corner); err != nil {
 		t.Fatalf("failed to record scent at boundary: %v", err)
 	}
-	if !m.HasScent(corner, gridmap.North) {
+	if !m.HasScent(corner) {
 		t.Error("expected scent at boundary corner (5,5)")
 	}
 }

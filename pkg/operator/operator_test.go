@@ -217,8 +217,8 @@ func TestExecuteInstructions_ScentSavesSecondRobot(t *testing.T) {
 		t.Fatalf("expected 2 results, got %d", len(results))
 	}
 	// Scent was recorded
-	if !m.HasScent(gridmap.Coord{X: 2, Y: 5}, gridmap.North) {
-		t.Error("expected scent at (2,5,N)")
+	if !m.HasScent(gridmap.Coord{X: 2, Y: 5}) {
+		t.Error("expected scent at (2,5)")
 	}
 	// Both robots are at (2,5)
 	if results[0].Position != (gridmap.Coord{X: 2, Y: 5}) {

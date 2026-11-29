@@ -109,7 +109,7 @@ func (d Direction) RotateRight() Direction {
 type Map struct {
 	MaxX   int
 	MaxY   int
-	Scents map[Coord]map[Direction]struct{}
+	Scents map[Coord]struct{}
 }
 
 // NewMap creates a new Map with the given width and height.
@@ -126,7 +126,7 @@ func NewMap(maxX, maxY int) (*Map, error) {
 	return &Map{
 		MaxX:   maxX,
 		MaxY:   maxY,
-		Scents: make(map[Coord]map[Direction]struct{}),
+		Scents: make(map[Coord]struct{}),
 	}, nil
 }
 
@@ -138,39 +138,22 @@ func (m *Map) IsValidCoord(coord Coord) bool {
 	return true
 }
 
-// RecordScent records a scent at the given coordinate and direction.
+// RecordScent records a scent at the given coordinate.
 // Returns an error if the coordinate is invalid.
-func (m *Map) RecordScent(coord Coord, dir Direction) error {
+func (m *Map) RecordScent(coord Coord) error {
 	if !m.IsValidCoord(coord) {
 		return fmt.Errorf("invalid coordinate: %v", coord)
 	}
-	if !dir.IsValid() {
-		return fmt.Errorf("invalid direction: %v", dir)
-	}
-	if m.Scents[coord] == nil {
-		m.Scents[coord] = make(map[Direction]struct{})
-	}
-	m.Scents[coord][dir] = struct{}{}
+	m.Scents[coord] = struct{}{}
 	return nil
 }
 
-// HasScent checks if there is a scent at the given coordinate and direction.
-// Returns false if the coordinate or direction is invalid,
-// or if there is no scent at that location with the specified direction.
-func (m *Map) HasScent(coord Coord, dir Direction) bool {
+// HasScent checks if there is a scent at the given coordinate.
+// Returns false if the coordinate is invalid or has no scent.
+func (m *Map) HasScent(coord Coord) bool {
 	if !m.IsValidCoord(coord) {
 		return false
 	}
-
-	if !dir.IsValid() {
-		return false
-	}
-
-	scents, ok := m.Scents[coord]
-	if !ok {
-		return false
-	}
-
-	_, exists := scents[dir]
+	_, exists := m.Scents[coord]
 	return exists
 }

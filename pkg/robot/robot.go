@@ -34,14 +34,9 @@ func NewRobot(workMap *gridmap.Map, position gridmap.Coord, direction gridmap.Di
 }
 
 // Forward moves the robot one step forward in the direction it is currently facing.
-// If the robot would move out of bounds, it records a scent on the map
-// at its current position and direction and returns an ErrOutOfBounds error.
+// If the move would go out of bounds and the current position has a scent, the
+// command is ignored. Otherwise the robot is lost and a scent is recorded.
 func (r *Robot) Forward() error {
-
-	if r.workMap.HasScent(r.Position, r.Direction) {
-		return nil //skip movement if there is a scent at the current position and direction
-	}
-
 	newCoord := r.Position
 
 	switch r.Direction {
@@ -54,18 +49,19 @@ func (r *Robot) Forward() error {
 	case gridmap.West:
 		newCoord.X -= 1
 	default:
-		return nil //skip movement if the direction is invalid
+		return nil
 	}
 
-	//validate the new position is within the map boundaries
 	if !r.workMap.IsValidCoord(newCoord) {
+		if r.workMap.HasScent(r.Position) {
+			return nil
+		}
 		r.lost = true
-		r.workMap.RecordScent(r.Position, r.Direction)
+		r.workMap.RecordScent(r.Position)
 		return ErrOutOfBounds
 	}
 
 	r.Position = newCoord
-
 	return nil
 }
 

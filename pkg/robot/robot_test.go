@@ -166,7 +166,7 @@ func TestForward_OutOfBounds_NorthEdge(t *testing.T) {
 	if r.Position != (gridmap.Coord{X: 2, Y: 5}) {
 		t.Errorf("position should not change on out-of-bounds: got %v", r.Position)
 	}
-	if !m.HasScent(gridmap.Coord{X: 2, Y: 5}, gridmap.North) {
+	if !m.HasScent(gridmap.Coord{X: 2, Y: 5}) {
 		t.Error("scent not recorded at north edge")
 	}
 	if !r.IsLost() {
@@ -184,7 +184,7 @@ func TestForward_OutOfBounds_EastEdge(t *testing.T) {
 	if r.Position != (gridmap.Coord{X: 5, Y: 2}) {
 		t.Errorf("position should not change on out-of-bounds: got %v", r.Position)
 	}
-	if !m.HasScent(gridmap.Coord{X: 5, Y: 2}, gridmap.East) {
+	if !m.HasScent(gridmap.Coord{X: 5, Y: 2}) {
 		t.Error("scent not recorded at east edge")
 	}
 	if !r.IsLost() {
@@ -202,7 +202,7 @@ func TestForward_OutOfBounds_SouthEdge(t *testing.T) {
 	if r.Position != (gridmap.Coord{X: 2, Y: 0}) {
 		t.Errorf("position should not change on out-of-bounds: got %v", r.Position)
 	}
-	if !m.HasScent(gridmap.Coord{X: 2, Y: 0}, gridmap.South) {
+	if !m.HasScent(gridmap.Coord{X: 2, Y: 0}) {
 		t.Error("scent not recorded at south edge")
 	}
 	if !r.IsLost() {
@@ -220,7 +220,7 @@ func TestForward_OutOfBounds_WestEdge(t *testing.T) {
 	if r.Position != (gridmap.Coord{X: 0, Y: 2}) {
 		t.Errorf("position should not change on out-of-bounds: got %v", r.Position)
 	}
-	if !m.HasScent(gridmap.Coord{X: 0, Y: 2}, gridmap.West) {
+	if !m.HasScent(gridmap.Coord{X: 0, Y: 2}) {
 		t.Error("scent not recorded at west edge")
 	}
 	if !r.IsLost() {
@@ -231,7 +231,7 @@ func TestForward_OutOfBounds_WestEdge(t *testing.T) {
 func TestForward_ScentPreventsOutOfBounds(t *testing.T) {
 	m := newMap(t, 5, 5)
 	// Pre-record a scent from a previous robot that fell off the north edge.
-	if err := m.RecordScent(gridmap.Coord{X: 2, Y: 5}, gridmap.North); err != nil {
+	if err := m.RecordScent(gridmap.Coord{X: 2, Y: 5}); err != nil {
 		t.Fatalf("RecordScent: %v", err)
 	}
 	r := newRobot(t, m, 2, 5, gridmap.North)
@@ -250,8 +250,8 @@ func TestForward_ScentPreventsOutOfBounds(t *testing.T) {
 
 func TestForward_ScentDoesNotPreventSafeMove(t *testing.T) {
 	m := newMap(t, 5, 5)
-	// Scent at (2,5,N) should not affect a robot moving in a different direction.
-	if err := m.RecordScent(gridmap.Coord{X: 2, Y: 5}, gridmap.North); err != nil {
+	// Scent at (2,5) should not affect a robot at a different position.
+	if err := m.RecordScent(gridmap.Coord{X: 2, Y: 5}); err != nil {
 		t.Fatalf("RecordScent: %v", err)
 	}
 	r := newRobot(t, m, 2, 4, gridmap.North)
@@ -263,7 +263,27 @@ func TestForward_ScentDoesNotPreventSafeMove(t *testing.T) {
 		t.Errorf("got %v, want %v", r.Position, want)
 	}
 	if r.IsLost() {
-		t.Error("expected IsLost() == false after scent after valid move")
+		t.Error("expected IsLost() == false after valid move")
+	}
+}
+
+func TestForward_ScentAtCornerProtectsAllDirections(t *testing.T) {
+	m := newMap(t, 5, 5)
+	// Robot A falls South from corner (0,0), leaving a scent.
+	rA := newRobot(t, m, 0, 0, gridmap.South)
+	if err := rA.Forward(); !errors.Is(err, robot.ErrOutOfBounds) {
+		t.Fatalf("expected ErrOutOfBounds, got %v", err)
+	}
+	// Robot B at the same corner facing West should also be protected by the scent.
+	rB := newRobot(t, m, 0, 0, gridmap.West)
+	if err := rB.Forward(); err != nil {
+		t.Fatalf("expected scent to prevent loss, got: %v", err)
+	}
+	if rB.Position != (gridmap.Coord{X: 0, Y: 0}) {
+		t.Errorf("position should not change: got %v", rB.Position)
+	}
+	if rB.IsLost() {
+		t.Error("expected IsLost() == false: scent should have protected robot at corner")
 	}
 }
 
