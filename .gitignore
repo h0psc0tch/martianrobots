@@ -1,6 +1,7 @@
 # Binaries
 martianrobots
 /bin/
+/dist/
 
 # Go build artifacts
 *.exe
