@@ -168,8 +168,11 @@ func parseRobotPosition(s string) (gridmap.Coord, gridmap.Direction, error) {
 }
 
 // parseCommands converts a command string (e.g. "RFRFLF") into a slice of single-character command strings.
-// Returns an error if any character is not a supported command.
+// Returns an error if the string exceeds 99 characters or if any character is not a supported command.
 func parseCommands(s string) ([]string, error) {
+	if len(s) >= 100 {
+		return nil, fmt.Errorf("instruction string too long: %d characters (max 99)", len(s))
+	}
 	cmds := make([]string, 0, len(s))
 	for _, c := range s {
 		cmd := string(c)

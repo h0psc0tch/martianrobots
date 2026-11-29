@@ -96,6 +96,24 @@ func TestRun_InvalidCommandCharacter(t *testing.T) {
 	}
 }
 
+func TestRun_InstructionStringTooLong(t *testing.T) {
+	// 100 'F' characters exceeds the spec limit of < 100
+	cmds := strings.Repeat("F", 100)
+	_, err := runWithInput(t, "5 5\n0 0 N\n"+cmds+"\n")
+	if err == nil {
+		t.Fatal("expected error for instruction string >= 100 characters, got nil")
+	}
+}
+
+func TestRun_InstructionStringAtMaxLength(t *testing.T) {
+	// 99 'F' characters is the maximum allowed; robot will hit the north wall and stop
+	cmds := strings.Repeat("F", 99)
+	_, err := runWithInput(t, "50 50\n0 0 N\n"+cmds+"\n")
+	if err != nil {
+		t.Fatalf("unexpected error for 99-character instruction string: %v", err)
+	}
+}
+
 func TestRun_IncompleteInstructionSet(t *testing.T) {
 	// Position line present but no following commands line
 	_, err := runWithInput(t, "5 5\n1 1 E\n")
