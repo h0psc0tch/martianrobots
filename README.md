@@ -1,7 +1,41 @@
 # Martian Robots
 This is an implementation of the "Martian Robots" coding challenge using go (see [go.dev](https://go.dev/))
 
+- [Installation](#installation)
+  - [go install](#go-install)
+  - [Precompiled binaries](#precompiled-binaries)
+  - [Build from source](#build-from-source)
+- [Usage](#usage)
+  - [Input format](#input-format)
+  - [Output](#output)
+  - [Example](#example)
+- [Assumptions](#assumptions)
+- [Design decisions](#design-decisions)
+
 ## Installation
+
+If you have go installed, the simplest approach is to use `go install`
+
+Alternatively pre-compiled binaries are available for most operating systems.
+
+### go install
+
+```sh
+go install github.com/h0psc0tch/martianrobots/cmd/martianrobots@latest
+```
+
+**Note:** Ensure your Go binary directory (`$(go env GOPATH)/bin`) is included in your `PATH` so the installed binary can be found.
+
+### Precompiled binaries
+
+Precompiled binaries for Linux, macOS, and Windows are available on the [releases page](https://github.com/h0psc0tch/martianrobots/releases). Download the archive for your platform, extract it, and place the binary somewhere on your `PATH`.
+
+**macOS quarantine:** macOS may block the binary because it was downloaded from the internet. To remove the quarantine attribute:
+
+```sh
+xattr -d com.apple.quarantine martianrobots
+```
+
 
 ### Build from source
 
@@ -24,16 +58,6 @@ go build -o bin/martianrobots ./cmd/martianrobots
 ```
 
 The compiled binary will be placed at `bin/martianrobots`.
-
-**Running tests:**
-
-```sh
-# With Make
-make test
-
-# Without Make
-go test ./...
-```
 
 ## Usage
 
@@ -106,18 +130,18 @@ Output:
 ## Assumptions
 - **Example Input None** - Assuming the first line "None", in both example input and output, is a formatting error and is not part of the expected input or output. I reached this conclusion because the lines seem to have no functional purpose and are formatted slightly differently to the other instructions.
 
-- **Remote controller system** - I have assumed that there would be some sort of base-station on the remote planet that would provide the communication to/from earth and then relay it to the robots. Rather than have each robot communicate with earth independently.  This is represented by the `operator` package. The communicatoin pattern wasn't specified, so I made the assumption that would make my code easier to write and reason about.
+- **Remote controller system** - I have assumed that there would be some sort of base-station on the remote planet that would provide the communication to/from earth and then relay it to the robots. Rather than have each robot communicate with earth independently.  This is represented by the `operator` package. The communication pattern wasn't specified, so I made the assumption that would make my code easier to write and reason about.
 
 ## Design decisions
 
 - **Simple approach** - A real-world remote control system for robots on a remote planet would have significant constraints to deal with. 
-However, given the time constraints and the directive to not over-engineer the solution, I have chosed a simple approch that solves the basic premise programatically, but does not really represent or mimic the communication mechanisms to an off-world recipient. Some things that crossed my mind:
+However, given the time constraints and the directive to not over-engineer the solution, I have chose a simple approach that solves the basic premise programmatically, but does not really represent or mimic the communication mechanisms to an off-world recipient. Some things that crossed my mind:
   - communication time to and from earth to the robots.
   - communication failures 
   - remote software updates - would this even be feasible? 
 
-- **Error handling** - In the initialisation stages the idea is to fail fails and provide quick feedback. Once instructions have been "sent" to the `operator` the approach is to prioritise continue-on-error. Whist this might seem inconsistent or contradictory, it made sense to me because you want to validate the data before it leaves earth, but once on a remote planet, you would want things to keep going as much as you can, rather than rely on another round-trip communication back to earth to report & correct. 
+- **Error handling** - In the initialisation stages the idea is to fail fast and provide quick feedback. Once instructions have been "sent" to the `operator` the approach is to prioritise continue-on-error. Whilst this might seem inconsistent or contradictory, it made sense to me because you want to validate the data before it leaves earth, but once on a remote planet, you would want things to keep going as much as you can, rather than rely on another round-trip communication back to earth to report & correct. 
 
-- **Nothing is thread safe!** - The challenge breif states that all robots and instructions are procesesed sequentially, and the directive was not to over-engineer the solution, so no provision has been made to ensure threadsave/concurrent operation. It would be relatovely simple to support basic concurrency using mutexes to proctect access to the shared data items (E.g. in `Map`). 
+- **Nothing is thread safe!** - The challenge brief states that all robots and instructions are processed sequentially, and the directive was not to over-engineer the solution, so no provision has been made to ensure thread-safe/concurrent operation. It would be relatively simple to support basic concurrency using mutexes to protect access to the shared data items (E.g. in `Map`). 
 
 
