@@ -212,11 +212,11 @@ func TestCoordFromString_Valid(t *testing.T) {
 		input string
 		want  gridmap.Coord
 	}{
-		{"0,0", gridmap.Coord{X: 0, Y: 0}},
-		{"1,2", gridmap.Coord{X: 1, Y: 2}},
-		{"123123123,3534535", gridmap.Coord{X: 123123123, Y: 3534535}},
-		{"-1,5", gridmap.Coord{X: -1, Y: 5}},
-		{"0,50", gridmap.Coord{X: 0, Y: 50}},
+		{"0 0", gridmap.Coord{X: 0, Y: 0}},
+		{"1 2", gridmap.Coord{X: 1, Y: 2}},
+		{"123123123 3534535", gridmap.Coord{X: 123123123, Y: 3534535}},
+		{"-1 5", gridmap.Coord{X: -1, Y: 5}},
+		{"0 50", gridmap.Coord{X: 0, Y: 50}},
 	}
 	for _, c := range cases {
 		got, err := gridmap.CoordFromString(c.input)
@@ -234,18 +234,17 @@ func TestCoordFromString_Invalid(t *testing.T) {
 	cases := []string{
 		"",
 		"1",
-		"1,2,3",
-		"abc,def",
-		"1,abc",
-		"abc,1",
-		"1,2x",
-		"1x,2",
-		"01,2",
-		" 1,2",
-		"1, 2",
-		",",
-		"1,",
-		",2",
+		"1 2 3",
+		"abc def",
+		"1 abc",
+		"abc 1",
+		"1 2x",
+		"1x 2",
+		"01 2",
+		" 1 2",
+		"",
+		"1 ",
+		" 2",
 	}
 	for _, input := range cases {
 		_, err := gridmap.CoordFromString(input)

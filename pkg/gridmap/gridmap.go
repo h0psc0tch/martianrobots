@@ -17,9 +17,9 @@ type Coord struct {
 // Returns an error if the input does not match the expected format.
 func CoordFromString(s string) (Coord, error) {
 	var c Coord
-	n, err := fmt.Sscanf(s, "%d,%d", &c.X, &c.Y)
-	if err != nil || n != 2 || fmt.Sprintf("%d,%d", c.X, c.Y) != s {
-		return Coord{}, fmt.Errorf("invalid coord format %q: expected \"x,y\"", s)
+	n, err := fmt.Sscanf(s, "%d %d", &c.X, &c.Y)
+	if err != nil || n != 2 || fmt.Sprintf("%d %d", c.X, c.Y) != s {
+		return Coord{}, fmt.Errorf("invalid coord format %q: expected \"x y\"", s)
 	}
 	return c, nil
 }
