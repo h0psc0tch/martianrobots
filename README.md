@@ -116,6 +116,8 @@ However, given the time constraints and the directive to not over-engineer the s
   - communication failures 
   - remote software updates - would this even be feasible? 
 
+- **Error handling** - In the initialisation stages the idea is to fail fails and provide quick feedback. Once instructions have been "sent" to the `operator` the approach is to prioritise continue-on-error. Whist this might seem inconsistent or contradictory, it made sense to me because you want to validate the data before it leaves earth, but once on a remote planet, you would want things to keep going as much as you can, rather than rely on another round-trip communication back to earth to report & correct. 
+
 - **Nothing is thread safe!** - The challenge breif states that all robots and instructions are procesesed sequentially, and the directive was not to over-engineer the solution, so no provision has been made to ensure threadsave/concurrent operation. It would be relatovely simple to support basic concurrency using mutexes to proctect access to the shared data items (E.g. in `Map`). 
 
 
