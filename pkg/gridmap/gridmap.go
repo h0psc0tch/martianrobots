@@ -121,19 +121,19 @@ type Map struct {
 }
 
 // NewMap creates a new Map with the given width and height.
-// Returns an error if either width or height is larger than the maximum allowed values.
-func NewMap(width, height int) (*Map, error) {
+// Returns an error if either maxX or maxY is larger than the maximum allowed values.
+func NewMap(maxX, maxY int) (*Map, error) {
 
-	if width < 0 || width > MaxWidth {
+	if maxX < 0 || maxX > MaxWidth {
 		return nil, fmt.Errorf("width must be between 0 and %d", MaxWidth)
 	}
-	if height < 0 || height > MaxHeight {
+	if maxY < 0 || maxY > MaxHeight {
 		return nil, fmt.Errorf("height must be between 0 and %d", MaxHeight)
 	}
 
 	return &Map{
-		MaxX:   width,
-		MaxY:   height,
+		MaxX:   maxX,
+		MaxY:   maxY,
 		Scents: make(map[Coord]map[Direction]struct{}),
 	}, nil
 }
