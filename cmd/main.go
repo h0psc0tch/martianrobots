@@ -3,17 +3,19 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/h0psc0tch/martianrobots/pkg/gridmap"
 	"github.com/h0psc0tch/martianrobots/pkg/operator"
+	"github.com/h0psc0tch/martianrobots/pkg/robot"
 	"github.com/spf13/afero"
 )
 
 func main() {
 
 	fs := afero.NewOsFs()
-	err := Run(fs, os.Args[1:])
+	err := Run(fs, os.Stdout, os.Args[1:])
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		printUsage()
@@ -22,7 +24,7 @@ func main() {
 
 }
 
-func Run(fs afero.Fs, args []string) error {
+func Run(fs afero.Fs, output io.Writer, args []string) error {
 
 	if len(args) != 1 {
 		return fmt.Errorf("invalid number of arguments: expected 1, got %d", len(args))
@@ -46,14 +48,25 @@ func Run(fs afero.Fs, args []string) error {
 		return err
 	}
 
-	fmt.Println("Grid max:", gridMax)
+	m, err := gridmap.NewMap(gridMax.X, gridMax.Y)
+	if err != nil {
+		return fmt.Errorf("failed to initialise map: %w", err)
+	}
 
 	instructions, err := extractInstructions(scanner)
 	if err != nil {
 		return err
 	}
 
-	fmt.Println("Parsed instructions:", instructions)
+	op := operator.NewOperator(m)
+
+	r, err := op.ExecuteInstructions(instructions)
+	if err != nil {
+		return fmt.Errorf("failed to execute instructions: %w", err)
+	}
+
+	printRobots(output, r)
+
 	return nil
 }
 
@@ -157,6 +170,21 @@ func parseCommands(s string) ([]string, error) {
 		cmds = append(cmds, cmd)
 	}
 	return cmds, nil
+}
+
+func printRobots(output io.Writer, robots []robot.Robot) {
+
+	for _, r := range robots {
+
+		if r.IsLost() {
+			fmt.Fprintf(output, "%d %d %s LOST\n", r.Position.X, r.Position.Y, r.Direction)
+			continue
+		}
+
+		fmt.Fprintf(output, "%d %d %s\n", r.Position.X, r.Position.Y, r.Direction)
+
+	}
+
 }
 
 func printUsage() {
