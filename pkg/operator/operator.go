@@ -48,6 +48,12 @@ type Operator struct {
 	workingMap *gridmap.Map
 }
 
+// IsValidCommand reports whether cmd is a supported command character.
+func IsValidCommand(cmd string) bool {
+	_, ok := commands[cmd]
+	return ok
+}
+
 func NewOperator(workingMap *gridmap.Map) *Operator {
 	return &Operator{
 		workingMap: workingMap,
