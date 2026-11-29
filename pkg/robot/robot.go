@@ -13,6 +13,7 @@ type Robot struct {
 	workMap   *gridmap.Map
 	Position  gridmap.Coord
 	Direction gridmap.Direction
+	lost      bool
 }
 
 func NewRobot(workMap *gridmap.Map, position gridmap.Coord, direction gridmap.Direction) (*Robot, error) {
@@ -58,6 +59,7 @@ func (r *Robot) Forward() error {
 
 	//validate the new position is within the map boundaries
 	if !r.workMap.IsValidCoord(newCoord) {
+		r.lost = true
 		r.workMap.RecordScent(r.Position, r.Direction)
 		return ErrOutOfBounds
 	}
@@ -75,4 +77,9 @@ func (r *Robot) TurnLeft() {
 // turnRight rotates the robot 90 degrees to the right (clockwise).
 func (r *Robot) TurnRight() {
 	r.Direction = r.Direction.RotateRight()
+}
+
+// IsLost returns true if the robot has moved out of bounds and is considered "lost".
+func (r *Robot) IsLost() bool {
+	return r.lost
 }

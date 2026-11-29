@@ -106,6 +106,9 @@ func TestForward_MovesNorth(t *testing.T) {
 	if r.Position != want {
 		t.Errorf("got %v, want %v", r.Position, want)
 	}
+	if r.IsLost() {
+		t.Error("expected IsLost() == false after a valid move")
+	}
 }
 
 func TestForward_MovesEast(t *testing.T) {
@@ -117,6 +120,9 @@ func TestForward_MovesEast(t *testing.T) {
 	want := gridmap.Coord{X: 3, Y: 2}
 	if r.Position != want {
 		t.Errorf("got %v, want %v", r.Position, want)
+	}
+	if r.IsLost() {
+		t.Error("expected IsLost() == false after a valid move")
 	}
 }
 
@@ -130,6 +136,9 @@ func TestForward_MovesSouth(t *testing.T) {
 	if r.Position != want {
 		t.Errorf("got %v, want %v", r.Position, want)
 	}
+	if r.IsLost() {
+		t.Error("expected IsLost() == false after a valid move")
+	}
 }
 
 func TestForward_MovesWest(t *testing.T) {
@@ -141,6 +150,9 @@ func TestForward_MovesWest(t *testing.T) {
 	want := gridmap.Coord{X: 1, Y: 2}
 	if r.Position != want {
 		t.Errorf("got %v, want %v", r.Position, want)
+	}
+	if r.IsLost() {
+		t.Error("expected IsLost() == false after a valid move")
 	}
 }
 
@@ -157,6 +169,9 @@ func TestForward_OutOfBounds_NorthEdge(t *testing.T) {
 	if !m.HasScent(gridmap.Coord{X: 2, Y: 5}, gridmap.North) {
 		t.Error("scent not recorded at north edge")
 	}
+	if !r.IsLost() {
+		t.Error("expected IsLost() == true after moving out of bounds")
+	}
 }
 
 func TestForward_OutOfBounds_EastEdge(t *testing.T) {
@@ -171,6 +186,9 @@ func TestForward_OutOfBounds_EastEdge(t *testing.T) {
 	}
 	if !m.HasScent(gridmap.Coord{X: 5, Y: 2}, gridmap.East) {
 		t.Error("scent not recorded at east edge")
+	}
+	if !r.IsLost() {
+		t.Error("expected IsLost() == true after moving out of bounds")
 	}
 }
 
@@ -187,6 +205,9 @@ func TestForward_OutOfBounds_SouthEdge(t *testing.T) {
 	if !m.HasScent(gridmap.Coord{X: 2, Y: 0}, gridmap.South) {
 		t.Error("scent not recorded at south edge")
 	}
+	if !r.IsLost() {
+		t.Error("expected IsLost() == true after moving out of bounds")
+	}
 }
 
 func TestForward_OutOfBounds_WestEdge(t *testing.T) {
@@ -201,6 +222,9 @@ func TestForward_OutOfBounds_WestEdge(t *testing.T) {
 	}
 	if !m.HasScent(gridmap.Coord{X: 0, Y: 2}, gridmap.West) {
 		t.Error("scent not recorded at west edge")
+	}
+	if !r.IsLost() {
+		t.Error("expected IsLost() == true after moving out of bounds")
 	}
 }
 
@@ -219,6 +243,9 @@ func TestForward_ScentPreventsOutOfBounds(t *testing.T) {
 	if r.Position != (gridmap.Coord{X: 2, Y: 5}) {
 		t.Errorf("position should not change when scent present: got %v", r.Position)
 	}
+	if r.IsLost() {
+		t.Error("expected IsLost() == false after scent prevents out of bounds move")
+	}
 }
 
 func TestForward_ScentDoesNotPreventSafeMove(t *testing.T) {
@@ -234,6 +261,9 @@ func TestForward_ScentDoesNotPreventSafeMove(t *testing.T) {
 	want := gridmap.Coord{X: 2, Y: 5}
 	if r.Position != want {
 		t.Errorf("got %v, want %v", r.Position, want)
+	}
+	if r.IsLost() {
+		t.Error("expected IsLost() == false after scent after valid move")
 	}
 }
 
@@ -298,5 +328,32 @@ func TestTurnRight_FullRotation(t *testing.T) {
 	}
 	if r.Direction != gridmap.North {
 		t.Errorf("after 4 right turns got %v, want North", r.Direction)
+	}
+}
+
+// ── IsLost ────────────────────────────────────────────────────────────────────
+
+func TestIsLost_FalseWhenWithinBounds(t *testing.T) {
+	m := newMap(t, 5, 5)
+	r := newRobot(t, m, 2, 2, gridmap.North)
+	if r.IsLost() {
+		t.Error("expected IsLost() == false for a newly created robot")
+	}
+	if err := r.Forward(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if r.IsLost() {
+		t.Error("expected IsLost() == false after a move that stays in bounds")
+	}
+}
+
+func TestIsLost_TrueAfterMovingOutOfBounds(t *testing.T) {
+	m := newMap(t, 5, 5)
+	r := newRobot(t, m, 2, 5, gridmap.North)
+	if err := r.Forward(); !errors.Is(err, robot.ErrOutOfBounds) {
+		t.Fatalf("expected ErrOutOfBounds, got %v", err)
+	}
+	if !r.IsLost() {
+		t.Error("expected IsLost() == true after moving out of bounds")
 	}
 }
