@@ -1,5 +1,5 @@
 # Martian Robots
-This is an implementation of the "Martian Robots" coding challenge
+This is an implementation of the "Martian Robots" coding challenge using go (see [go.dev](https://go.dev/))
 
 ## Installation
 
