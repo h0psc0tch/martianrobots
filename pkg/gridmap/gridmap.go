@@ -9,8 +9,8 @@ const (
 
 // Coord represents a coordinate on the map
 type Coord struct {
-	X int `json:"x"`
-	Y int `json:"y"`
+	X int
+	Y int
 }
 
 // CoordFromString parses a string in the format "x y" and returns a Coord.
@@ -104,20 +104,12 @@ func (d Direction) RotateRight() Direction {
 	}
 }
 
-// Scent represents a scent left by a robot that has "fallen" off the map
-// at a specific coordinate and direction
-type Scent struct {
-	Coord Coord     `json:"coord"`
-	Dir   Direction `json:"dir"`
-}
-
 // Map represents the martian surface as a grid.
 // not thread safe.
 type Map struct {
-	MaxX int `json:"max_x"`
-	MaxY int `json:"max_y"`
-
-	Scents map[Coord]map[Direction]struct{} `json:"scents"`
+	MaxX   int
+	MaxY   int
+	Scents map[Coord]map[Direction]struct{}
 }
 
 // NewMap creates a new Map with the given width and height.
