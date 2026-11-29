@@ -216,6 +216,18 @@ func TestRun_BlankLinesInInputTolerated(t *testing.T) {
 	}
 }
 
+func TestRun_NoTrailingNewline(t *testing.T) {
+	// Input has no trailing newline on the last line
+	out, err := runWithInput(t, "5 5\n1 1 N\nF")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := "1 2 N\n"
+	if out != want {
+		t.Errorf("got %q, want %q", out, want)
+	}
+}
+
 func TestRun_SampleFromProblemSpec(t *testing.T) {
 	// Canonical sample from the Martian Robots problem specification
 	input := `5 3

@@ -367,6 +367,26 @@ func TestIsLost_FalseWhenWithinBounds(t *testing.T) {
 	}
 }
 
+func TestForward_ScentBlocksMultipleAttempts(t *testing.T) {
+	m := newMap(t, 5, 5)
+	// Pre-record scent at north edge so the robot is never lost.
+	if err := m.RecordScent(gridmap.Coord{X: 2, Y: 5}); err != nil {
+		t.Fatalf("RecordScent: %v", err)
+	}
+	r := newRobot(t, m, 2, 5, gridmap.North)
+	for i := range 3 {
+		if err := r.Forward(); err != nil {
+			t.Fatalf("attempt %d: unexpected error: %v", i+1, err)
+		}
+		if r.Position != (gridmap.Coord{X: 2, Y: 5}) {
+			t.Errorf("attempt %d: position should not change, got %v", i+1, r.Position)
+		}
+		if r.IsLost() {
+			t.Errorf("attempt %d: robot should not be lost when scent is present", i+1)
+		}
+	}
+}
+
 func TestIsLost_TrueAfterMovingOutOfBounds(t *testing.T) {
 	m := newMap(t, 5, 5)
 	r := newRobot(t, m, 2, 5, gridmap.North)
