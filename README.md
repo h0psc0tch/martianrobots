@@ -1,6 +1,108 @@
 # Martian Robots
 This is an implementation of the "Martian Robots" coding challenge
 
+## Installation
+
+### Build from source
+
+Clone the repository:
+
+```sh
+git clone https://github.com/h0psc0tch/martianrobots.git
+cd martianrobots
+```
+
+Build the binary:
+
+```sh
+# With Make
+make build
+
+# Without Make
+go build -o bin/martianrobots cmd/main.go
+
+```
+
+The compiled binary will be placed at `bin/martianrobots`.
+
+**Running tests:**
+
+```sh
+# With Make
+make test
+
+# Without Make
+go test ./...
+```
+
+## Usage
+
+`martianrobots` reads robot instructions from an input file and outputs each robot's final position on the Martian surface.
+
+```sh
+martianrobots <input_file>
+```
+
+### Input format
+
+The input file has three parts:
+
+1. **Grid size** — a single line defining the upper-right coordinate of the rectangular grid (lower-left is always `0 0`):
+   ```
+   X Y
+   ```
+   Both values must be between `0` and `50`.
+
+2. **Robot instructions** — one robot per pair of lines. Blank lines between pairs are ignored:
+   ```
+   X Y D       ← starting position and facing direction (N, E, S, W)
+   COMMANDS    ← sequence of commands: F (forward), L (turn left), R (turn right)
+   ```
+
+### Output
+
+One line per robot showing its final position and direction. If a robot moves off the grid it is marked `LOST` at its last valid position:
+
+```
+X Y D
+X Y D LOST
+```
+
+### Example
+
+Given `input.txt`:
+```
+5 3
+1 1 E
+RFRFRFRF
+
+3 2 N
+FRRFLLFFRRFLL
+
+0 3 W
+LLFFFLFLFL
+```
+
+Run:
+```sh
+# With Make (build first)
+make build
+./bin/martianrobots input.txt
+
+# Without Make
+go build -o bin/martianrobots cmd/main.go
+./bin/martianrobots input.txt
+```
+
+Output:
+```
+1 1 E
+3 3 N LOST
+2 3 S
+```
+
+> **Note:** When a robot falls off the grid it leaves a "scent" at its last position. Subsequent robots that would move off the grid from the same position in the same direction will ignore that command, preventing them from being lost.
+
 ## Assumptions
 - **Example Input None** - Assuming the first line "None", in both example input and output, is a formatting error and is not part of the expected input or output. I reached this conclusion because the lines seem to have no functional purpose and are formatted slightly differently to the other instructions.
 
