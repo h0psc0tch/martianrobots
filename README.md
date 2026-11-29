@@ -5,6 +5,7 @@ This is an implementation of the "Martian Robots" coding challenge using go (see
   - [go install](#go-install)
   - [Precompiled binaries](#precompiled-binaries)
   - [Build from source](#build-from-source)
+  - [Running tests](#running-tests)
 - [Usage](#usage)
   - [Input format](#input-format)
   - [Output](#output)
@@ -58,6 +59,27 @@ go build -o bin/martianrobots ./cmd/martianrobots
 ```
 
 The compiled binary will be placed at `bin/martianrobots`.
+
+### Running tests
+
+Clone the repository:
+
+```sh
+git clone https://github.com/h0psc0tch/martianrobots.git
+cd martianrobots
+```
+
+run tests:
+
+```sh
+# With Make
+make test
+
+# Without Make
+go test  ./...
+
+```
+
 
 ## Usage
 
