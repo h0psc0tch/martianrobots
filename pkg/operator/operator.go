@@ -30,6 +30,8 @@ func turnRight(r *robot.Robot) error {
 	return nil
 }
 
+// InstructionSet represents the starting location of a robot on a grid-based Map as well asa commands
+// that the robot should perform sequentiall from that location.
 type InstructionSet struct {
 	start     gridmap.Coord
 	direction gridmap.Direction
@@ -44,6 +46,7 @@ func NewInstructionSet(start gridmap.Coord, direction gridmap.Direction, command
 	}
 }
 
+// Operator provides logic for orchestrating robot movements around a grid-based Map.
 type Operator struct {
 	workingMap *gridmap.Map
 }
@@ -54,12 +57,16 @@ func IsValidCommand(cmd string) bool {
 	return ok
 }
 
+// NewOperator creates a new instance of Operator that can be used to execute robot InstructionSets against the supplied Map.
 func NewOperator(workingMap *gridmap.Map) *Operator {
 	return &Operator{
 		workingMap: workingMap,
 	}
 }
 
+// ExecuteInstructions processes the supplied InstructionSets agains the Operators Map
+// the resultant state of the robots is returned as []robot.Robot where each instance represents
+// one of the robots on the map
 func (o *Operator) ExecuteInstructions(instructions []InstructionSet) ([]robot.Robot, error) {
 	var results []robot.Robot
 

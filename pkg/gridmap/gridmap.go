@@ -13,7 +13,7 @@ type Coord struct {
 	Y int `json:"y"`
 }
 
-// CoordFromString parses a string in the format "x,y" and returns a Coord.
+// CoordFromString parses a string in the format "x y" and returns a Coord.
 // Returns an error if the input does not match the expected format.
 func CoordFromString(s string) (Coord, error) {
 	var c Coord

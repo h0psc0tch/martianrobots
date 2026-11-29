@@ -12,7 +12,11 @@ import (
 	"github.com/spf13/afero"
 )
 
+// Run provides the main CLI application logic for parsing a file input in the predefined martianrobots format,
+// processing the supplied instructions and outputting the results.
 func Run(fs afero.Fs, output io.Writer, args []string) error {
+
+	//Perform initial validation of the input, then open the specified input file and parse the contents ready for processin.
 
 	if len(args) != 1 {
 		return fmt.Errorf("invalid number of arguments: expected 1, got %d", len(args))
@@ -29,35 +33,47 @@ func Run(fs afero.Fs, output io.Writer, args []string) error {
 	}
 	defer f.Close()
 
+	//Scanner allows for sequential processing of each line of the input file contents
 	scanner := bufio.NewScanner(f)
 
+	//Parse initial instruction line from the input as a coordinate that will be used as the max north-easterly coordinate of the
+	//grid map and thus define the size of the grid.
 	gridMax, err := extractMaxCoord(scanner)
 	if err != nil {
 		return err
 	}
 
+	//inialise the Map with supplied coordinates
 	m, err := gridmap.NewMap(gridMax.X, gridMax.Y)
 	if err != nil {
 		return fmt.Errorf("failed to initialise map: %w", err)
 	}
 
+	//Parse the remaining lines from the input as robot instructions, where instructions per robot cover two lines.
+	//the first line defines the starting possition of the robot and the second line defines the commands that specific
+	//robot should perform
 	instructions, err := extractInstructions(scanner)
 	if err != nil {
 		return err
 	}
 
+	//initialise a new operator using the Map, which can then be used to process the robot instructions
 	op := operator.NewOperator(m)
 
+	//execute the instructions from the input on the Map
 	r, err := op.ExecuteInstructions(instructions)
 	if err != nil {
 		return fmt.Errorf("failed to execute instructions: %w", err)
 	}
 
+	//print the results of processing the instructions to the supplied output
 	printRobots(output, r)
 
 	return nil
 }
 
+// extractMaxCoord parses the first non-empty line from the supplied Scanner into a new instance of gridmap.Coord
+// if the first non-empty line is not in the correct format, or the supplied values are out of bounds, an error is returned
 func extractMaxCoord(scanner *bufio.Scanner) (gridmap.Coord, error) {
 	for scanner.Scan() {
 		line := scanner.Text()
@@ -77,12 +93,16 @@ func extractMaxCoord(scanner *bufio.Scanner) (gridmap.Coord, error) {
 	return gridmap.Coord{}, fmt.Errorf("no valid grid size found in input")
 }
 
+// extractInstructions parses the lines returned from the supplied scanner into a slice of operator.InstructionSet.
+// Parse non-empty lines in the scanner as instruction set pairs:
+//
+//	line 1 of pair: "X Y D"  (robot start position and direction)
+//	line 2 of pair: "CMDS"   (command string, one character per command)
+//
+// Blank lines between pairs are ignored.
+// An incomplete pair (position line without a following commands line) is an error.
 func extractInstructions(scanner *bufio.Scanner) ([]operator.InstructionSet, error) {
-	// Parse non-empty lines in the scanner as instruction set pairs:
-	//   line 1 of pair: "X Y D"  (robot start position and direction)
-	//   line 2 of pair: "CMDS"   (command string, one character per command)
-	// Blank lines between pairs are ignored.
-	// An incomplete pair (position line without a following commands line) is an error.
+
 	var instructions []operator.InstructionSet
 	var pendingStart *gridmap.Coord
 	var pendingDir *gridmap.Direction
@@ -123,6 +143,7 @@ func extractInstructions(scanner *bufio.Scanner) ([]operator.InstructionSet, err
 
 }
 
+// parseCoord parses the supplied string into a new instance of gridmap.Coord
 func parseCoord(s string) (gridmap.Coord, error) {
 	coord, err := gridmap.CoordFromString(s)
 	if err != nil {
@@ -160,6 +181,7 @@ func parseCommands(s string) ([]string, error) {
 	return cmds, nil
 }
 
+// printRobots writes the supplied slice of robots in a standard sequential format to the supplied io.Writer
 func printRobots(output io.Writer, robots []robot.Robot) {
 
 	for _, r := range robots {
