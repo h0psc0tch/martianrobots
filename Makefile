@@ -7,4 +7,4 @@ tidy:
 	go mod tidy
 
 build:
-	go build -o bin/martianrobots cmd/main.go
+	go build -o bin/martianrobots ./cmd/martianrobots

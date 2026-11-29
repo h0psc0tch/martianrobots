@@ -19,7 +19,7 @@ Build the binary:
 make build
 
 # Without Make
-go build -o bin/martianrobots cmd/main.go
+go build -o bin/martianrobots ./cmd/martianrobots
 
 ```
 
@@ -90,7 +90,7 @@ make build
 ./bin/martianrobots input.txt
 
 # Without Make
-go build -o bin/martianrobots cmd/main.go
+go build -o bin/martianrobots ./cmd/martianrobots
 ./bin/martianrobots input.txt
 ```
 
