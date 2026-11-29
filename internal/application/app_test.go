@@ -1,10 +1,11 @@
-package main
+package application_test
 
 import (
 	"bytes"
 	"strings"
 	"testing"
 
+	"github.com/h0psc0tch/martianrobots/internal/application"
 	"github.com/spf13/afero"
 )
 
@@ -17,7 +18,7 @@ func runWithInput(t *testing.T, input string) (string, error) {
 	fs := afero.NewMemMapFs()
 	writeInputFile(fs, "input.txt", input)
 	var buf bytes.Buffer
-	err := Run(fs, &buf, []string{"input.txt"})
+	err := application.Run(fs, &buf, []string{"input.txt"})
 	return buf.String(), err
 }
 
@@ -26,7 +27,7 @@ func runWithInput(t *testing.T, input string) (string, error) {
 func TestRun_NoArguments(t *testing.T) {
 	fs := afero.NewMemMapFs()
 	var buf bytes.Buffer
-	err := Run(fs, &buf, []string{})
+	err := application.Run(fs, &buf, []string{})
 	if err == nil {
 		t.Fatal("expected error for no arguments, got nil")
 	}
@@ -35,7 +36,7 @@ func TestRun_NoArguments(t *testing.T) {
 func TestRun_TooManyArguments(t *testing.T) {
 	fs := afero.NewMemMapFs()
 	var buf bytes.Buffer
-	err := Run(fs, &buf, []string{"a.txt", "b.txt"})
+	err := application.Run(fs, &buf, []string{"a.txt", "b.txt"})
 	if err == nil {
 		t.Fatal("expected error for too many arguments, got nil")
 	}
@@ -44,7 +45,7 @@ func TestRun_TooManyArguments(t *testing.T) {
 func TestRun_FileDoesNotExist(t *testing.T) {
 	fs := afero.NewMemMapFs()
 	var buf bytes.Buffer
-	err := Run(fs, &buf, []string{"nonexistent.txt"})
+	err := application.Run(fs, &buf, []string{"nonexistent.txt"})
 	if err == nil {
 		t.Fatal("expected error for missing file, got nil")
 	}
